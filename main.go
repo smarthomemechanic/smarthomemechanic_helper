@@ -62,7 +62,7 @@ func run() (failure error) {
 		return err
 	}
 	// From here on the helper has access, so every way out has to clean up.
-	if left, err := ha.closeAccounts(ctx); err != nil {
+	if left, err := ha.closeAccounts(ctx, ""); err != nil {
 		ha.signOut(context.WithoutCancel(ctx))
 		return err
 	} else if left > 0 {

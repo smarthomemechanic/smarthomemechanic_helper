@@ -13,6 +13,12 @@ A small program that opens a Home Assistant at home to one support session throu
 
 If the helper crashes, the temporary administrator stays until the helper is started again. You can also delete "Smart Home Mechanic support" yourself under Settings > People > Users.
 
+## Known limitations
+
+- Support is an administrator and could create other accounts during the session. The helper doesn't notice them, so check Settings > People > Users afterwards.
+- With `https://`, the helper accepts the first certificate it sees, because certificates at home often have another name. With `http://`, nothing is checked. Someone already on the home network could pose as Home Assistant and get the owner's sign-in to the helper.
+- Home Assistant sees visitors from the tunnel as the computer the helper runs on. With the "trusted networks" login turned on, they might get in without a password. The helper doesn't check that a login such as Cloudflare Access protects the tunnel's address.
+
 ## Build and try it
 
 - Build: `go build -o shm-helper .` (Windows: `GOOS=windows`, Mac: `GOOS=darwin GOARCH=arm64`)
