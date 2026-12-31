@@ -61,15 +61,15 @@ func (s *session) close(patience time.Duration) error {
 		// Close leaves WebSockets alone, and Home Assistant's page is one.
 		// Deleting the account below ends them, and so does the end of this program.
 	}
-	return cleanUp(s.ha, patience)
+	return cleanUp(s.ha, s.account.ID, patience)
 }
 
-func cleanUp(ha *homeAssistant, patience time.Duration) error {
+func cleanUp(ha *homeAssistant, id string, patience time.Duration) error {
 	ctx, cancel := context.WithTimeout(context.Background(), patience)
 	defer cancel()
 	var err error
 	for {
-		if _, err = ha.closeAccounts(ctx); err == nil {
+		if _, err = ha.closeAccounts(ctx, id); err == nil {
 			return ha.signOut(ctx)
 		}
 		select {

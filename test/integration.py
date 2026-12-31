@@ -154,6 +154,15 @@ async def main():
 
         h = await Helper().start("-ha", HA)
         await h.open(http)
+        renamed = (await support())[0]["id"]
+        await call(ws, next(number), type="config/auth/update", user_id=renamed, name="Somebody else")
+        h.say("")
+        ended = await h.finish()
+        users = (await call(ws, next(number), type="config/auth/list"))["result"]
+        check("a renamed account is deleted too", ended == 0 and renamed not in [u["id"] for u in users], h.out)
+
+        h = await Helper().start("-ha", HA)
+        await h.open(http)
         h.p.send_signal(signal.SIGINT)
         check("Ctrl+C cleans up", await h.finish() == 0 and await support() == [], h.out)
 
@@ -209,6 +218,7 @@ async def main():
             check("the session survives a restart of Home Assistant", r.status == 200, r.status)
         h.say(""); await h.finish()
 
+        await asyncio.sleep(5)  # It announces itself a few seconds after it starts to answer.
         h = await Helper().start()
         try:
             m = await h.until(r"Found (.+) at (\S+)\. Is it yours", 15)

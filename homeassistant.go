@@ -222,9 +222,10 @@ func (h *homeAssistant) openAccount(ctx context.Context) (supportAccount, error)
 	return account, err
 }
 
-// closeAccounts deletes every support account, also one that a crash left
-// behind, and checks that none remains. It returns how many it deleted.
-func (h *homeAssistant) closeAccounts(ctx context.Context) (int, error) {
+// closeAccounts deletes the account with this ID, even if it was renamed during
+// the session, and every support account that a crash left behind. It checks that
+// none remains and returns how many it deleted. The ID may be empty.
+func (h *homeAssistant) closeAccounts(ctx context.Context, id string) (int, error) {
 	deleted := 0
 	err := h.commands(ctx, func(call func(map[string]any, any) error) error {
 		for round := 0; ; round++ {
@@ -235,7 +236,8 @@ func (h *homeAssistant) closeAccounts(ctx context.Context) (int, error) {
 			left := 0
 			for _, user := range users {
 				// An account without a username is one whose creation was interrupted.
-				if user.Name != supportName || (user.Username != "" && !strings.HasPrefix(user.Username, supportUserPrefix)) {
+				ours := user.Name == supportName && (user.Username == "" || strings.HasPrefix(user.Username, supportUserPrefix))
+				if !ours && (id == "" || user.ID != id) {
 					continue
 				}
 				left++
